@@ -20,9 +20,13 @@ class AuthGate extends StatelessWidget {
           );
         }
 
-        if (state.user != null) return signedInPage;
+        if (state.user != null) {
+          return KeyedSubtree(
+            key: ValueKey(state.user!.id),
+            child: signedInPage,
+          );
+        }
 
-        // Keep login and signup routes together so signing in removes both.
         return Navigator(
           onGenerateRoute: (_) =>
               MaterialPageRoute<void>(builder: (_) => const LoginPage()),

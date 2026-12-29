@@ -75,13 +75,22 @@ void main() {
     },
   );
 
-  test('failed release preserves lockers and reports the error', () async {
-    repository.controller.add([locker]);
-    expect(await cubit.release('1', 'other-student'), isFalse);
-    final state = cubit.state as LockerError;
-    expect(state.message, 'You do not hold this locker.');
-    expect(state.lockers, [locker]);
-  });
+  test(
+    'repository release failure preserves lockers and reports the error',
+    () async {
+      const owned = Locker(
+        id: '1',
+        lockerNumber: 1,
+        status: 'booked',
+        bookedBy: 'student',
+      );
+      repository.controller.add([owned]);
+      expect(await cubit.release('1', 'student'), isFalse);
+      final state = cubit.state as LockerError;
+      expect(state.message, 'You do not hold this locker.');
+      expect(state.lockers, [owned]);
+    },
+  );
 
   test('ignores booking after the Cubit closes', () async {
     await cubit.close();
@@ -89,5 +98,3 @@ void main() {
     expect(repository.bookingCalls, 0);
   });
 }
-
-

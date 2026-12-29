@@ -59,9 +59,7 @@ class _LoginPageState extends State<LoginPage> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
-                            widget.isSignup
-                                ? 'Join your campus community'
-                                : 'Welcome back',
+                            widget.isSignup ? 'Sign up' : 'Log in',
                             style: Theme.of(context).textTheme.headlineSmall,
                           ),
                           const SizedBox(height: 8),

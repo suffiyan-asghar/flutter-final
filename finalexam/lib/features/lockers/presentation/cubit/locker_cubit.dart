@@ -23,6 +23,13 @@ class LockerCubit extends Cubit<LockerState> {
     required this.bookLocker,
     required this.releaseLocker,
   }) : super(LockerLoading()) {
+    loadLockers();
+  }
+
+  Future<void> loadLockers() async {
+    if (_subscription != null) await _subscription!.cancel();
+    if (isClosed) return;
+    emit(LockerLoading());
     _subscription = watchLockers().listen(
       (lockers) {
         if (isClosed) return;
@@ -46,11 +53,11 @@ class LockerCubit extends Cubit<LockerState> {
   }
 
   Future<bool> book(String lockerId, String userId) {
-    return _run(() => bookLocker(lockerId, userId));
+    return _run(() => bookLocker(lockerId, userId, lockers: _lockers));
   }
 
   Future<bool> release(String lockerId, String userId) {
-    return _run(() => releaseLocker(lockerId, userId));
+    return _run(() => releaseLocker(lockerId, userId, lockers: _lockers));
   }
 
   Future<bool> _run(Future<void> Function() action) async {

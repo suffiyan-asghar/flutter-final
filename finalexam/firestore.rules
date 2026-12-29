@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function bookingPath() {
+      return /databases/$(database)/documents/bookings/$(request.auth.uid);
+    }
+
+    function lockerPath(lockerId) {
+      return /databases/$(database)/documents/lockers/$(lockerId);
+    }
+
+    match /lockers/{lockerId} {
+      allow read: if signedIn();
+      allow create, delete: if false;
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'bookedBy'])
+        && (
+          (resource.data.status == 'available'
+            && resource.data.bookedBy == null
+            && request.resource.data.status == 'booked'
+            && request.resource.data.bookedBy == request.auth.uid
+            && !exists(bookingPath())
+            && getAfter(bookingPath()).data.lockerId == lockerId)
+          ||
+          (resource.data.status == 'booked'
+            && resource.data.bookedBy == request.auth.uid
+            && request.resource.data.status == 'available'
+            && request.resource.data.bookedBy == null
+            && get(bookingPath()).data.lockerId == lockerId
+            && !existsAfter(bookingPath()))
+        );
+    }
+
+    match /bookings/{userId} {
+      allow get: if signedIn() && userId == request.auth.uid;
+      allow list, update: if false;
+      allow create: if signedIn() && userId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['lockerId'])
+        && request.resource.data.lockerId is string
+        && get(lockerPath(request.resource.data.lockerId)).data.status == 'available'
+        && get(lockerPath(request.resource.data.lockerId)).data.bookedBy == null
+        && getAfter(lockerPath(request.resource.data.lockerId)).data.status == 'booked'
+        && getAfter(lockerPath(request.resource.data.lockerId)).data.bookedBy == userId;
+      allow delete: if signedIn() && userId == request.auth.uid
+        && get(lockerPath(resource.data.lockerId)).data.status == 'booked'
+        && get(lockerPath(resource.data.lockerId)).data.bookedBy == userId
+        && getAfter(lockerPath(resource.data.lockerId)).data.status == 'available'
+        && getAfter(lockerPath(resource.data.lockerId)).data.bookedBy == null;
+    }
+  }
+}

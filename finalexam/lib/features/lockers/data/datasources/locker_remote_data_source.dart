@@ -32,7 +32,7 @@ class LockerRemoteDataSource {
   Future<void> bookLocker(String lockerId, String userId) async {
     _checkUser(userId);
     final lockerRef = firestore.collection('lockers').doc(lockerId);
-    
+
     final bookingRef = firestore.collection('bookings').doc(userId);
 
     await firestore.runTransaction((transaction) async {
