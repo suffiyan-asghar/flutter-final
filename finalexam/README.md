@@ -1,17 +1,11 @@
-# finalexam
+# Campus Locker Booking
 
-A new Flutter project.
+Flutter practice app using feature-first Clean Architecture and Cubit.
+Firebase project: `final-exam-6d8e8`.
 
-## Getting Started
+Firebase initialization, auth domain and presentation code, and locker domain,
+model, and Cubit code are present. Firebase Authentication and Firestore data
+implementations, app wiring, locker UI, transaction safety, security rules,
+and the required booking, release, and widget tests are still to be completed.
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Run checks with `flutter analyze` and `flutter test`.
